@@ -1,0 +1,95 @@
+@model ChemistryV1.ViewModels.CourseLibraryViewModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Course Library | ChemLab";
+    ViewData["Description"] = "Discover the secrets of the universe through our interactive theory courses.";
+    var placeholderImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect fill='%23e2e8f0' width='640' height='480'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%2364748b'%3ECourse%3C/text%3E%3C/svg%3E";
+}
+
+@Html.Partial("_PublicTopAppBar")
+
+<!-- Page Header -->
+<div class="mb-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+    <div>
+        <h2 class="text-4xl font-bold text-on-background mb-3 font-display leading-tight">Khóa học</h2>
+        <p class="text-slate-500 text-base leading-relaxed font-medium max-w-2xl">
+            Discover the secrets of the universe through our interactive theory courses. Each lesson is a step closer to becoming a Master Alchemist.
+        </p>
+    </div>
+    <form asp-controller="Courses" asp-action="Library" method="get" class="flex items-center gap-2 bg-white/80 backdrop-blur-md px-4 py-2.5 rounded-xl border-2 border-primary/20 shadow-lg shadow-primary/10 w-full lg:w-72 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary/40 focus-within:shadow-xl focus-within:shadow-primary/20 transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/15">
+        <span class="material-symbols-outlined text-primary text-xl"></span>
+        <input name="search" class="border-none focus:ring-0 bg-transparent text-sm w-full font-semibold outline-none placeholder:text-slate-400 text-on-background" placeholder="Tìm kiếm..." type="text" />
+    </form>
+</div>
+<!-- Main Content Grid -->
+<div class="flex flex-col lg:flex-row gap-8">
+    <!-- Sidebar Filters -->
+    <aside class="w-full lg:w-64 flex-shrink-0">
+        <div class="glass-card p-8 sticky top-28">
+            <h3 class="text-xl font-bold text-on-background font-display mb-6">Categories</h3>
+            <div class="flex flex-wrap lg:flex-col gap-3">
+                <a class="flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-sm transition-all @(Model.CategoryId == null ? "bg-primary text-white btn-glow" : "text-slate-500 hover:bg-primary/5")"
+                   asp-action="Library" asp-route-search="@Model.Search" asp-route-teacherId="@Model.TeacherId">
+                    <span class="material-symbols-outlined">all_inclusive</span> tất cả các khóa học
+                </a>
+                @foreach (var category in Model.Categories)
+                {
+                    var isSelected = Model.CategoryId == category.Id;
+                    <a class="flex items-center gap-3 px-4 py-3 rounded-2xl font-semibold text-sm transition-all @(isSelected ? "bg-primary text-white btn-glow" : "text-slate-500 hover:bg-primary/5")"
+                       asp-action="Library" asp-route-categoryId="@category.Id" asp-route-search="@Model.Search" asp-route-teacherId="@Model.TeacherId">
+                        <span class="material-symbols-outlined">science</span> @category.Name
+                    </a>
+                }
+                <div class="h-px bg-slate-200 my-4 hidden lg:block"></div>
+                <h3 class="text-xl font-bold text-on-background font-display mb-4 mt-2 hidden lg:block">Quản lý</h3>
+                <form method="get" asp-action="Library" class="w-full">
+                    <input type="hidden" name="search" value="@Model.Search" />
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                    <select class="w-full bg-white/60 backdrop-blur-sm border border-white rounded-2xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 transition-all" name="teacherId" onchange="this.form.submit()">
+                        <option value="">Tất cả quản lý</option>
+                        @foreach (var teacher in Model.Teachers)
+                        {
+                            <option value="@teacher.Id" selected="@(Model.TeacherId == teacher.Id)">@teacher.FullName</option>
+                        }
+                    </select>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Course Grid -->
+    <div class="flex-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 min-w-0">
+        @foreach (var course in Model.Courses)
+        {
+            var categoryName = course.CourseCategories.FirstOrDefault()?.Category?.Name ?? "Uncategorized";
+            <a class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col hover:border-primary/30 transition-all group hover:scale-[1.02] cursor-pointer collectible-border" asp-action="Details" asp-route-id="@course.Id">
+                <div class="w-full h-48 bg-primary/10 rounded-2xl mb-6 overflow-hidden relative">
+                    <img class="w-full h-full object-cover opacity-80" alt="Course cover" src="@(course.ThumbnailUrl ?? placeholderImage)" />
+                    <span class="absolute top-3 right-3 bg-secondary text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">@categoryName</span>
+                </div>
+                <h4 class="text-xl font-bold text-on-background mb-2 font-display leading-tight line-clamp-2">@course.Title</h4>
+                <p class="text-slate-500 text-sm mb-6 flex-1 line-clamp-3">@course.Description</p>
+                <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                    
+                    <div class="flex items-center gap-1 text-slate-500">
+                        <span class="material-symbols-outlined text-sm">group</span>
+                        <span class="text-xs font-bold">@course.CourseEnrollments.Count</span>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.collectible-border').forEach(card => {
+            card.addEventListener('click', () => {
+                card.style.transform = "scale(0.98)";
+                setTimeout(() => {
+                    card.style.transform = "";
+                }, 150);
+            });
+        });
+    </script>
+}

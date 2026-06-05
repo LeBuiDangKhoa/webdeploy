@@ -1,0 +1,29 @@
+@{
+    var userName = User.Identity?.Name ?? "Guest";
+    var avatarUrl = User.FindFirst("AvatarUrl")?.Value ?? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect fill='%23222a3d' width='40' height='40'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%23bbc9cf'%3E?%3C/text%3E%3C/svg%3E";
+}
+<header class="flex justify-between items-center w-full mb-12">
+    <div class="flex items-center gap-6">
+        <button onclick="openMobileSidebar()" class="p-3 glass-panel rounded-xl lg:hidden border border-primary/20">
+            <span class="material-symbols-outlined text-primary">menu</span>
+        </button>
+    </div>
+    <div class="flex items-center gap-4">
+        <button class="relative p-3 glass-panel rounded-xl text-on-surface-variant hover:text-primary border border-outline/50 transition-colors" title="Thông báo">
+            <span class="material-symbols-outlined">notifications</span>
+        </button>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Profile" asp-action="Index" class="flex items-center gap-3 glass-panel p-1.5 pr-5 rounded-full border border-primary/20 hover:border-primary/50 transition-all cursor-pointer">
+                <img alt="@userName" class="w-10 h-10 rounded-full object-cover border border-primary/30" src="@avatarUrl" />
+                <span class="font-bold text-sm hidden sm:block text-on-background">@userName</span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="bg-primary text-on-primary px-6 py-3 rounded-xl font-label font-bold text-sm btn-glow">
+                Đăng nhập
+            </a>
+        }
+    </div>
+</header>
